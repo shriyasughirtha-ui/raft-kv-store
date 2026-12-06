@@ -1,0 +1,24 @@
+
+# Java and Maven
+**/target/
+**/*.class
+**/*.jar
+**/.mvn/wrapper/maven-wrapper.jar
+
+# Node and React
+**/node_modules/
+**/dist/
+**/.vite/
+
+# IDE files
+**/.idea/
+**/.vscode/
+**/*.iml
+
+# Local Raft runtime data
+raft-kv-store/data/
+
+# Logs and temporary files
+**/*.log
+.DS_Store
+Thumbs.db
