@@ -2,11 +2,22 @@ import { useEffect, useState } from "react";
 import "./App.css";
 
 const NODES = [
-  { id: "node1", port: 8081 },
-  { id: "node2", port: 8082 },
-  { id: "node3", port: 8083 }
+  {
+    id: "node1",
+    port: 8081,
+    url: import.meta.env.VITE_NODE1_URL || "http://localhost:8081"
+  },
+  {
+    id: "node2",
+    port: 8082,
+    url: import.meta.env.VITE_NODE2_URL || "http://localhost:8082"
+  },
+  {
+    id: "node3",
+    port: 8083,
+    url: import.meta.env.VITE_NODE3_URL || "http://localhost:8083"
+  }
 ];
-
 function App() {
   const [nodes, setNodes] = useState([]);
   const [selectedNode, setSelectedNode] = useState("node1");
@@ -25,16 +36,16 @@ function App() {
     ].slice(0, 20));
   };
 
-  const getSelectedPort = () => {
-    return NODES.find(node => node.id === selectedNode)?.port;
-  };
+ const getSelectedNode = () => {
+  return NODES.find(node => node.id === selectedNode);
+};
 
   const fetchCluster = async () => {
     const results = await Promise.all(
       NODES.map(async node => {
         try {
           const response = await fetch(
-            `http://localhost:${node.port}/raft/status`
+            `${node.url}/raft/status`
           );
           if (!response.ok) throw new Error("Unavailable");
           const data = await response.json();
@@ -59,16 +70,16 @@ function App() {
     setLeader(currentLeader ? currentLeader.nodeId : "No leader");
   };
 
-  const fetchData = async () => {
-    try {
-      const port = getSelectedPort();
-      const response = await fetch(`http://localhost:${port}/api/kv`);
-      if (!response.ok) throw new Error("Could not fetch data");
-      setStoredData(await response.json());
-    } catch {
-      setStoredData({});
-    }
-  };
+ const fetchData = async () => {
+  try {
+    const node = getSelectedNode();
+    const response = await fetch(`${node.url}/api/kv`);
+    if (!response.ok) throw new Error("Could not fetch data");
+    setStoredData(await response.json());
+  } catch {
+    setStoredData({});
+  }
+};
 
   useEffect(() => {
     fetchCluster();
@@ -88,10 +99,10 @@ function App() {
 
     setLoading(true);
     try {
-      const port = getSelectedPort();
+      const node = getSelectedNode();
 
       const response = await fetch(
-        `http://localhost:${port}/api/kv/${encodeURIComponent(key)}`,
+        `${node.url}/api/kv/${encodeURIComponent(key)}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -126,11 +137,11 @@ function App() {
 
     setLoading(true);
     try {
-      const port = getSelectedPort();
+      const node = getSelectedNode();
       const requestedKey = key.trim();
 
       const response = await fetch(
-        `http://localhost:${port}/api/kv/${encodeURIComponent(requestedKey)}`
+        `${node.url}/api/kv/${encodeURIComponent(requestedKey)}`
       );
 
       const result = await response.json();
@@ -152,10 +163,10 @@ function App() {
   const deleteValue = async (itemKey) => {
     setLoading(true);
     try {
-      const port = getSelectedPort();
+      const node = getSelectedNode();
 
       const response = await fetch(
-        `http://localhost:${port}/api/kv/${encodeURIComponent(itemKey)}`,
+        `${node.url}/api/kv/${encodeURIComponent(itemKey)}`,
         { method: "DELETE" }
       );
 
