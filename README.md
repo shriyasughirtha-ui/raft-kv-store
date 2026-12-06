@@ -199,3 +199,41 @@ GitHub: https://github.com/shriyasughirtha-ui
 ---
 
 *This project was developed as a hands-on exploration of distributed systems and the Raft consensus algorithm.*
+
+## Raft Architecture Diagram
+
+```mermaid
+flowchart TB
+    A["React Dashboard"] --> B["Spring Boot REST API"]
+    B --> C["Raft Cluster"]
+
+    subgraph Cluster["Three-Node Raft Cluster"]
+        N1["Node 1<br/>8081"]
+        N2["Node 2<br/>8082"]
+        N3["Node 3<br/>8083"]
+
+        N1 <-->|"Heartbeats / Log Replication"| N2
+        N2 <-->|"Heartbeats / Log Replication"| N3
+        N1 <-->|"Heartbeats / Log Replication"| N3
+    end
+
+    C --> N1
+    C --> N2
+    C --> N3
+
+    N1 -.-> D["Leader or Follower"]
+    N2 -.-> E["Leader or Follower"]
+    N3 -.-> F["Leader or Follower"]
+
+    N1 --> G["Majority-based Commit"]
+    N2 --> G
+    N3 --> G
+```
+
+### How Raft Works
+
+1. **Leader Election:** Nodes vote to elect one leader.
+2. **Heartbeat:** The leader periodically sends heartbeats to followers.
+3. **Log Replication:** The leader replicates write operations to followers.
+4. **Majority Commit:** An entry is committed after acknowledgement from a majority of nodes.
+5. **Failover:** If the leader fails, the remaining nodes can elect a new leader.
