@@ -16,8 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.shriya.raftkv.model.KeyValueRequest;
 import com.shriya.raftkv.model.LogEntry;
 import com.shriya.raftkv.raft.RaftNode;
-@CrossOrigin(origins = "http://localhost:5173")
+
 @RestController
+@CrossOrigin(origins = {
+        "http://localhost:5173",
+        "https://raft-kv-store.onrender.com"
+})
 @RequestMapping("/api/kv")
 public class KeyValueController {
 

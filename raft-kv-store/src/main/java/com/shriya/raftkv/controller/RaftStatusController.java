@@ -22,7 +22,10 @@ import com.shriya.raftkv.model.LogEntry;
 import com.shriya.raftkv.model.VoteRequest;
 import com.shriya.raftkv.model.VoteResponse;
 import com.shriya.raftkv.raft.RaftNode;
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+        "http://localhost:5173",
+        "https://raft-kv-store.onrender.com"
+})
 @RestController
 @RequestMapping("/raft")
 public class RaftStatusController {
